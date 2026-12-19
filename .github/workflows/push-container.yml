@@ -19,9 +19,8 @@ jobs:
           daemon-config: '{"features": {"containerd-snapshotter": true}}'
       - name: Install hf containers
         run: |
-          curl -LsSf https://hf.co | bash
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          "$HOME/.local/bin/hf" extensions install hf-containers
+          python3 -m pip install --upgrade huggingface_hub
+          hf extensions install hf-containers
       - name: Build and push
         env:
           HF_OIDC_RESOURCE: containers/abdulkerim-nlp/hahon-api
