@@ -14,15 +14,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: docker/setup-docker-action@v5
-        with:
-          daemon-config: '{"features": {"containerd-snapshotter": true}}'
-      - name: Install hf containers
-        run: |
-          python3 -m pip install --upgrade huggingface_hub
-          hf extensions install hf-containers
-      - name: Build and push
+      - name: Install hf CLI
+        run: python3 -m pip install --upgrade huggingface_hub
+      - name: Log in to cr.hf.co
         env:
           HF_OIDC_RESOURCE: containers/abdulkerim-nlp/hahon-api
-        run: |
-          hf containers build -t cr.hf.co/abdulkerim-nlp/hahon-api:latest .
+        run: hf auth token | docker login cr.hf.co -u oauth2 --password-stdin
+      - uses: docker/build-push-action@v7
+        with:
+          push: true
+          tags: cr.hf.co/abdulkerim-nlp/hahon-api:latest
