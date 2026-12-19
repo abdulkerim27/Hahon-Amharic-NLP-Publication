@@ -1,0 +1,29 @@
+name: push-hf-container
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-docker-action@v5
+        with:
+          daemon-config: '{"features": {"containerd-snapshotter": true}}'
+      - name: Install hf containers
+        run: |
+          curl -LsSf https://hf.co | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/hf" extensions install hf-containers
+      - name: Build and push
+        env:
+          HF_OIDC_RESOURCE: containers/abdulkerim-nlp/hahon-api
+        run: |
+          hf containers build -t cr.hf.co/abdulkerim-nlp/hahon-api:latest .
